@@ -2,27 +2,26 @@
 
 A lightweight, immersive **roleplay HUD** for SillyTavern.
 
-InfoBoard Sidebar extracts a structured `<info_board>` from the model’s replies and displays it as a clean, narrative-focused sidebar instead of cluttering the chat.  
-Designed for **story-driven RP**, not stats or DnD.
+InfoBoard Sidebar reads a structured `<info_board>` from the bot's replies and shows it as a clean, story-focused sidebar instead of cluttering the chat.
+Made for **story-driven RP**, not stats or DnD.
 
 ---
 
 ## ✨ Features
 
-- Visual sidebar for RP state (“Current State” HUD)
-- Sections instead of raw lists:
-  - Presence
-  - Mind
-  - Connection
-  - World
-- Mood chips
-- Arousal progress bar
-- Per-character state caching (switch characters, state persists)
-- Optional: hide the InfoBoard block from chat (suggested)
-- Optional: auto-inject InfoBoard prompt (no preset editing required)
-- Mobile-safe layout (avoids bottom UI overlap)
+- A "Current State" sidebar for your RP, split into sections (Presence, Mind, Connection, World... or whatever you make)
+- Fields can be text, chips, bars, or a monospace "thought" line
+- **Per-bot boards**: give each character (or group) their own fields, prompt, mode and model
+- **Save the board into the character card**, so it comes along when you share the bot
+- Two ways to make boards:
+  - **Automatic**: the bot writes the board in every reply
+  - **On demand**: press 📥 and a separate request makes the board. It can use a different, cheaper model, without switching your connection
+- Boards are saved on each message and swipe, so swiping or editing updates the sidebar
+- Boards are hidden from the chat (optional)
+- Macros and slash commands for other extensions and STscript
+- Works on phones
 
-Everything runs **locally in your browser**. No external requests.
+Everything runs **locally in your browser**. Nothing is sent anywhere except to your own API.
 
 ---
 
@@ -31,170 +30,204 @@ Everything runs **locally in your browser**. No external requests.
 ### Sidebar HUD
 ![InfoBoard Sidebar](https://i.ibb.co/yBP0YNs6/sidebarhud.jpg)
 
-### Options Menu
-![Options Menu](https://i.ibb.co/tPFTqrw2/options-menu.jpg)
+### Settings
+![Settings, General tab](screens/settings-general.png)
+![Settings, Fields tab](screens/settings-fields.png)
 
 ### Mobile View
 ![Mobile View](https://i.ibb.co/hJXxq0Kb/mobile2.gif)
 
-
 ---
 
-## 📦 Installation (Manual)
+## 📦 Installation
 
-1. Get the github link.
-2. Go to Silly Tavern > Extensions > Install Extension
-3. Past the link and install. Easy!
+1. Copy this repo's link.
+2. In SillyTavern, open **Extensions → Install extension**.
+3. Paste the link and install. Easy!
+
+Needs **SillyTavern 1.13.0 or newer**.
 
 ---
 
 ## ⚙️ Usage
 
-- The sidebar appears on the right as **Current State**
-- Click `≡` to toggle visibility
-- Use the `⋯` menu to:
-  - Hide the InfoBoard from chat
-  - Strip `[brackets]` in sidebar (not suggested as it might interfere with date)
-  - Enable **Auto-inject InfoBoard prompt**
+- The sidebar shows up on the right as **Current State**
+- `≡` shows or hides it
+- `⚙` opens the settings
+- `↻` re-reads the board from the chat
+- `📥` makes a new board (On demand mode)
+- Click a section title to fold it
 
 ---
 
-### Auto-inject prompt
+## 🔄 Automatic vs On demand
 
-When enabled, the extension automatically adds the InfoBoard instruction to outgoing generations, so you **don’t need to edit presets**. This is suggested as in the current status, extension might not be suitable for all InfoBoard prompts.
+### ✨ Automatic (default)
+- Adds a short instruction to each generation so the bot writes the board in its reply
+- Only the newest board is sent back to the model (saves tokens, and the bot copies stale values less often)
+- Best for: one API, zero clicking
 
-**Unless you want to use this, you can manually put the prompt from prompt.md into your own preset and turn this option off.**
+### 📥 On demand
+- Press 📥 to make a board for the latest message
+- Runs as a separate background request. Nothing is added to your chat
+- **Model for the board**: "Same as my chat", or any of your connection profiles. Your active connection is never switched
+- Can include earlier boards so values stay consistent (`Arousal: 10% → 15% → 20%`)
+- Best for: using a cheap or fast model for tracking while a fancy one does the RP
 
----
-
-## 🧠 How it works (short version)
-
-- The model outputs an `<info_board>` inside a codeblock
-- The extension:
-  - Finds the latest valid InfoBoard
-  - Parses key/value lines
-  - Displays them in the sidebar
-  - Caches the state per character
-- Prompt injection (if enabled) is done by intercepting the outgoing request **locally**
+Connection profiles need SillyTavern's built-in **Connection Manager** extension to be enabled. Chat Completion and Text Completion profiles both work.
 
 ---
 
-## ⚙️ Settings & Customization
+## 🧑‍🤝‍🧑 Per-bot boards
 
-InfoBoard Sidebar can be fully customized **without writing any code**.  
-All options are available under **Settings (⚙)** and grouped into three tabs.
+By default every bot shares the **Global board**. In the settings, click **Customize for <name>** to give the current bot its own:
 
----
+- Fields and sections
+- Prompt
+- Mode (Automatic / On demand)
+- Model for the board (defaults to your current connection)
 
-### 🧩 General
+Changed your mind? **Use global** switches the bot back to the global board, but keeps its custom one parked. **Use <name>'s board** brings it back, and **Delete it** removes it for good.
 
-Controls how the InfoBoard behaves.
+### 💾 Boards in character cards
 
-![General](https://i.ibb.co/jjQtCQj/General.jpg)
-
-- **Auto-inject prompt**  
-  Automatically adds InfoBoard instructions to each generation.  
-  *(Recommended – ON by default)*
-
-- **Inject role**  
-  Chooses how the prompt is sent to the model.  
-  - **System** (recommended)  
-  - **User** (use if system prompts are ignored)
-
-- **Hide board in chat**  
-  Hides the `<info_board>` block from chat and shows it only in the sidebar.
-
-- **Strip [brackets] around values**  
-  Removes outer brackets for a cleaner look.
-
-- **Extras section title**  
-  Name of the fallback section used **when the model outputs additional info**.
+- **Save to card** stores the bot's board inside the character card. Anyone you share the card with gets it too. Your connection profile is never included.
+- When you open a bot whose card has a board, InfoBoard picks it up automatically.
+- **Load from card** puts the card's version back if you've been tinkering.
 
 ---
 
-### 🧱 Layout
+## ⚙️ Settings
 
-Controls **what appears in the sidebar**.
+The settings window has three tabs. The most-used options are up front and the rest sit under **Advanced**.
 
-![Layout](https://i.ibb.co/HDqJmGNG/Layout.jpg)
+### ⚙ General
+- Board scope (global or this bot)
+- Automatic / On demand, and the model for the board
+- Hide the board in chat
+- Highlight what changed (off by default)
+- Use my SillyTavern theme colors
+- Panel opacity, and blur behind the panel
+- **Advanced**: where and how the instruction is injected, how many earlier boards and chat messages to include, max reply length, removing `[brackets]`, debug logging
 
-- **Categories**  
-  Visual sections such as *Presence*, *Mind*, *Connection*, or *World*.  
-  You can add, rename, delete, and reorder them.
+### ▦ Fields
+- Sections and the fields inside them
+- Display type per field: Text, Text + Bar, Bar only, Chips, Monospace
+- "Fields found in the last board": click one to add it
 
-- **Infos**  
-  Individual data points inside categories (e.g. *Posture*, *Mood*, *Arousal*).  
-  Infos can be added, edited, reordered, or removed.
-
-- **Detected keys**  
-  Shows keys detected from the model’s output.  
-  Click one to instantly add it to the current category.
-
----
-
-### ➕ Add / Edit Info
-
-When adding or editing an Info:
-
-![Add Info](https://i.ibb.co/HTx8qrST/Add-info.jpg)
-
-- **Key**  
-  Must match what the model outputs (e.g. `Posture`, `Mood`).
-
-- **Label (optional)**  
-  Display name shown in the sidebar (cosmetic only).
-
-- **Display type**  
-  Controls how the info is shown:
-  - **Text**
-  - **Text + Bar**
-  - **Bar only**
-  - **Chips** (comma-separated values)
-  - **Monospace (thought)**
-
-- **Subtle text**  
-  Displays the value in a softer color.
+### ✎ Prompt
+- **Auto**: built from your fields
+- **Custom**: write your own
+- Preview of exactly what gets sent
 
 ---
 
-### 🧠 Prompt
+## 🧩 Macros & slash commands
 
-- **Auto (generated from layout)**  
-  Builds the injected prompt automatically from your Layout.
-
-- **Custom prompt**  
-  Lets advanced users write their own prompt manually.
-
-A live **Injection Preview** shows exactly what will be sent to the model.
-
----
-
-### 📌 About “Extra”
-
-If the model outputs keys that aren’t defined in your layout, they appear in the **Extras** section instead of being discarded.  
-This helps prevent information loss and makes it easy to discover new infos to add later.
-
+| Command | What it does |
+|---|---|
+| `{{infoboard}}` | The whole current board as `Key: Value` lines |
+| `{{infoboard::Mood}}` | One value |
+| `/infoboard-get` / `/infoboard-get Mood` | Same, for STscript |
+| `/infoboard-generate` | Make a new board (uses your On demand settings) |
+| `/infoboard-toggle` | Show or hide the sidebar |
 
 ---
 
-## 📱 Mobile support
+## 🔧 Troubleshooting
 
-The panel respects:
-- dynamic viewport height (`dvh`)
-- safe-area insets (Android / iOS)
-- bottom UI bars
+### Profiles don't show up
+- Click "↻ refresh list" next to the model picker
+- Check that you have connection profiles set up, and that Connection Manager isn't disabled
 
-You can scroll the full board without it being hidden.
+### "The model sent back an empty reply"
+- Usually a reasoning model that spent all its tokens thinking. Set **Max reply length** (under Advanced) to Auto or higher.
+
+### The panel looks smeared on my phone
+- Turn off **Blur the chat behind the panel**, or raise the opacity.
+
+### Upgrading from an older version
+- Your settings, fields and custom prompt are moved over automatically the first time it loads
+- Settings now live in SillyTavern's settings file instead of your browser, so they're the same on every device
+
+---
+
+## 🛠 For developers
+
+The extension is plain ES modules, so there is no build step. SillyTavern loads `index.js` directly.
+
+```
+index.js          entry point
+src/              settings, parsing, prompts, generation, chat hooks, commands
+src/ui/           sidebar panel and settings window (one file per tab)
+style.css
+tests/            automated tests (jsdom + a fake SillyTavern)
+```
+
+```
+npm install
+npm test
+npm run lint
+```
+
+`node_modules` and the dev tools are only for working on the extension. Users don't need them.
 
 ---
 
 ## ⚠️ Notes
 
 - This is a **third-party extension**
-- SillyTavern does **not** auto-update it, I will. So I'm open to suggestions and feedbacks
+- SillyTavern doesn't auto-update it. Use "Update" in the extensions menu
+- Open to suggestions and feedback!
+
+---
+
+## 📝 Changelog
+
+### v2.2.0
+- **Per-bot boards**: each character or group can have its own fields, prompt, mode and model
+- "Use global" parks a bot's custom board instead of deleting it
+- **Save / load the board in the character card**, with auto-import when you open a bot that has one
+- Settings redesigned: General / Fields / Prompt tabs, mode cards, rarely-used options tucked under Advanced, and a full-screen layout on phones
+- Field editor uses SillyTavern's own popup
+- Collapsible sections, an empty-state hint, and a spinner while a board is generating
+- Optional: use your SillyTavern theme colors, highlight changed values, blur behind the panel
+- Macros `{{infoboard}}` / `{{infoboard::Key}}` and slash commands `/infoboard-get`, `/infoboard-generate`, `/infoboard-toggle`
+- Default panel opacity raised to 90%
+- Fixed: settings window and notifications disappearing on phones
+- Code split into small modules, with automated tests and lint
+
+### v2.1.1
+- On demand mode no longer caps replies at 600 tokens by default (fixes empty replies from reasoning models)
+- On demand mode strips all old boards from the main model's context
+- Subtitle shows which message the board is from
+
+### v2.1.0
+- Requires SillyTavern 1.13.0 or newer
+- Automatic mode uses SillyTavern's own prompt injection instead of intercepting network requests (no more fights with other extensions, image gen, or prefills)
+- On demand mode sends to the chosen profile directly, without switching your connection profile
+- Settings are stored in SillyTavern's settings (synced between devices) and migrated automatically
+- Only the latest board is sent to the model by default
+- Boards are stored per message and per swipe; swiping or editing updates the sidebar
+- All boards in chat are hidden, not just the newest one
+- Fixed: "None" history option sent every board
+- Fixed: a board could be copied onto a newer message that didn't have one
+- Fixed: multi-line values were dropped
+- Native browser popups replaced with SillyTavern popups (works on mobile)
+- Much lighter: refreshes on SillyTavern events instead of watching every DOM change
+
+### v2.0.0
+- Added Manual (on demand) mode
+- Added connection profile selection
+- Added history context
+- Boards stored on messages
+- Fixed image generation interference
+
+### v1.0.0
+- Initial release
 
 ---
 
 ## 💙 Credits
 
-Created by **Carmenta** with the help of my beloved ChatGPT. So code might be bloated, oh well.
+Created by **Carmenta** with help from Claude AI.
