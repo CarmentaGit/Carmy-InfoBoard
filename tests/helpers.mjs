@@ -44,7 +44,7 @@ export const board = (overrides = {}) => {
  * @param {(profileId: string, messages: object[], maxTokens: number) => any} [opts.sendRequest]
  */
 export async function bootExtension(opts = {}) {
-  const dom = new JSDOM(`<body><div id="chat"></div></body>`, { runScripts: "outside-only", url: "http://localhost/" });
+  const dom = new JSDOM(opts.html || `<body><div id="chat"></div></body>`, { runScripts: "outside-only", pretendToBeVisual: true, url: "http://localhost/" });
   const w = dom.window;
   w.structuredClone = structuredClone;
   for (const [k, v] of Object.entries(opts.legacyLocalStorage || {})) w.localStorage.setItem(k, v);

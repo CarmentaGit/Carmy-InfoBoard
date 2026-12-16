@@ -185,3 +185,30 @@ test("field editor: cancel changes nothing", async () => {
   await ib.tick(10);
   assert.equal(JSON.stringify(ib.settings().layout), before);
 });
+
+test("on phones the panel stops above SillyTavern's message box", async () => {
+  const ib = await bootExtension({
+    chat: replyChat(),
+    html: `<body><div id="chat"></div><div id="send_form"></div></body>`,
+  });
+  const { doc, w } = ib;
+  const rect = (left, top, right, bottom) => () => ({ left, top, right, bottom, width: right - left, height: bottom - top });
+  const form = doc.getElementById("send_form");
+  const root = doc.getElementById("ibs-root");
+  const panel = doc.getElementById("ibs-panel");
+  form.getClientRects = () => [1];
+  root.getBoundingClientRect = rect(390, 0, 390, 800);
+  Object.defineProperty(panel, "offsetWidth", { value: 360 });
+
+  // Message box across the full width at the bottom: panel must end 8px above it
+  form.getBoundingClientRect = rect(0, 730, 390, 790);
+  w.dispatchEvent(new w.Event("resize"));
+  await ib.tick(50);
+  assert.equal(panel.style.getPropertyValue("--ibs-bottom-gap"), "78px");
+
+  // Message box off to the side (wide desktop): default position
+  form.getBoundingClientRect = rect(0, 730, 10, 790);
+  w.dispatchEvent(new w.Event("resize"));
+  await ib.tick(50);
+  assert.equal(panel.style.getPropertyValue("--ibs-bottom-gap"), "");
+});

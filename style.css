@@ -4,6 +4,7 @@
   top: 0;
   right: 0;
   height: 100vh;
+  height: 100dvh;
   z-index: 9999;
   pointer-events: none;
 }
@@ -38,7 +39,8 @@
   position: absolute;
 
   top: calc(72px + env(safe-area-inset-top, 0px));
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  /* --ibs-bottom-gap is set from JS so the panel stops above ST's message box */
+  bottom: var(--ibs-bottom-gap, calc(12px + env(safe-area-inset-bottom, 0px)));
   right: 56px;
 
   width: 330px;

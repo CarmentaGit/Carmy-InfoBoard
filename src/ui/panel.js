@@ -126,6 +126,44 @@ export function updateSubtitle() {
 
 export function renderOpenState() {
   root.classList.toggle("open", prefs.open);
+  updatePanelBounds();
+}
+
+// Keep the panel above SillyTavern's message box when they overlap (phones, narrow windows)
+export function updatePanelBounds() {
+  if (!root || !panel) return;
+  const form = document.getElementById("send_form");
+  let gap = 0;
+  if (form && form.getClientRects().length) {
+    const f = form.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
+    const right = r.right - (parseFloat(getComputedStyle(panel).right) || 0);
+    const left = right - panel.offsetWidth;
+    const overlapsSideways = f.left < right && f.right > left;
+    // Only when the box sits in the lower part of the screen (ignore odd layouts)
+    const inLowerHalf = f.top > r.top + r.height / 2 && f.top < r.bottom;
+    if (overlapsSideways && inLowerHalf) gap = Math.round(r.bottom - f.top + 8);
+  }
+  if (gap > 12) panel.style.setProperty("--ibs-bottom-gap", `${gap}px`);
+  else panel.style.removeProperty("--ibs-bottom-gap");
+}
+
+let boundsFrame = 0;
+function scheduleBoundsUpdate() {
+  if (boundsFrame) return;
+  boundsFrame = requestAnimationFrame(() => {
+    boundsFrame = 0;
+    updatePanelBounds();
+  });
+}
+
+export function watchPanelBounds() {
+  window.addEventListener("resize", scheduleBoundsUpdate);
+  window.visualViewport?.addEventListener("resize", scheduleBoundsUpdate);
+  const form = document.getElementById("send_form");
+  // The message box grows while typing long messages
+  if (form && typeof ResizeObserver === "function") new ResizeObserver(scheduleBoundsUpdate).observe(form);
+  scheduleBoundsUpdate();
 }
 
 export function applyPanelOpacity() {

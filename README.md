@@ -184,6 +184,9 @@ npm run lint
 
 ## 📝 Changelog
 
+### v2.2.1
+- Fixed: on phones the panel could cover SillyTavern's message box and Send button. It now stops right above it, and follows it when the box grows
+
 ### v2.2.0
 - **Per-bot boards**: each character or group can have its own fields, prompt, mode and model
 - "Use global" parks a bot's custom board instead of deleting it

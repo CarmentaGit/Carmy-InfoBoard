@@ -1,7 +1,7 @@
 // Fixed values: ids, legacy keys, ST enums, and the defaults.
 
 export const MODULE_ID = "infoboard_sidebar";
-export const VERSION = "2.2.0";
+export const VERSION = "2.2.1";
 
 // Old localStorage keys (v1.x / v2.0). Only read once, for migration.
 export const LEGACY_PREFS_KEY = `${MODULE_ID}_prefs_v2`;

@@ -7,7 +7,7 @@ import { activateScope } from "./src/scope.js";
 import { loadSettings, fetchConnectionProfiles } from "./src/settings.js";
 import { getSTContext } from "./src/st.js";
 import { active } from "./src/state.js";
-import { buildUI } from "./src/ui/panel.js";
+import { buildUI, watchPanelBounds } from "./src/ui/panel.js";
 
 let booted = false;
 
@@ -20,6 +20,7 @@ function boot() {
   activateScope();
 
   buildUI();
+  watchPanelBounds();
   applyHideSetting();
   installEventHooks();
   registerMacros();
