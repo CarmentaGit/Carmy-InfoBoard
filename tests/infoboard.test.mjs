@@ -301,3 +301,41 @@ test("field editor can switch a bar to current/max", async () => {
   await ib.tick(10);
   assert.equal(ib.settings().layout.sections[0].fields.at(-1).barFormat, "ratio");
 });
+
+test("current/max bars with a fixed max", async () => {
+  const chat = [{ is_user: false, name: "Ann", mes: "<info_board>\n```\nHP: 15\nMana: 30/40\n```\n</info_board>", swipe_id: 0 }];
+  const ib = await bootExtension({
+    chat,
+    settings: { layout: { sections: [{ title: "Stats", fields: [
+      { key: "HP", label: "HP", display: "bar_only", barFormat: "ratio", barMax: 20 },
+      { key: "Mana", label: "Mana", display: "bar_only", barFormat: "ratio", barMax: 20 },
+    ] }] } },
+  });
+  const fills = [...ib.doc.querySelectorAll(".ibs-bar-fill")].map(e => e.style.width);
+  assert.deepEqual(fills, ["75%", "75%"], "bare 15 is 15/20; a written max (30/40) wins");
+  assert.deepEqual([...ib.doc.querySelectorAll(".ibs-bar-count")].map(e => e.textContent), ["15/20", "30/40"]);
+  await ib.interceptor([]);
+  assert.match(ib.calls.injected[1], /HP: \[current\]\/20/);
+
+  // Editor: max shows only for current/max and is validated
+  await ib.openSettings(1);
+  [...ib.doc.querySelectorAll(".ibs-btn")].find(b => b.textContent === "+ Add field").click();
+  await ib.tick(10);
+  const popup = ib.calls.popups.at(-1);
+  const [display, barFormat] = popup.content.querySelectorAll("select");
+  const maxInput = popup.input("Max");
+  assert.equal(maxInput.closest(".ibs-group").style.display, "none");
+  popup.input("Key").value = "Stamina";
+  display.value = "bar_text";
+  display.dispatchEvent(new ib.w.Event("change"));
+  barFormat.value = "ratio";
+  barFormat.dispatchEvent(new ib.w.Event("change"));
+  assert.equal(maxInput.closest(".ibs-group").style.display, "");
+  maxInput.value = "-3";
+  assert.equal(popup.ok(), false);
+  maxInput.value = "50";
+  assert.equal(popup.ok(), true);
+  await ib.tick(10);
+  const f = ib.settings().layout.sections[0].fields.at(-1);
+  assert.equal(f.barMax, 50);
+});

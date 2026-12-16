@@ -91,8 +91,9 @@ export function stripBoardsFromText(text) {
 const toNumber = (s) => parseFloat(String(s).replace(",", "."));
 
 // Bar values: "45%" or "18/20" (also "18 out of 20"). Whichever comes first in the text wins.
+// With a fixed max (field setting), a bare number like "15" counts as 15/max.
 // Returns { pct (0-100), current, max, kind: "percent" | "ratio" } or null.
-export function parseBar(value) {
+export function parseBar(value, fixedMax = 0) {
   if (value === null || value === undefined) return null;
   const s = String(value);
   const percent = s.match(/(-?\d+(?:[.,]\d+)?)\s*%/);
@@ -108,6 +109,12 @@ export function parseBar(value) {
     const max = toNumber(ratio[2]);
     if (!Number.isFinite(current) || !(max > 0)) return null;
     return { pct: clamp((current / max) * 100, 0, 100), current, max, kind: "ratio" };
+  }
+  const max = Number(fixedMax);
+  const bare = max > 0 ? s.match(/-?\d+(?:[.,]\d+)?/) : null;
+  if (bare) {
+    const current = toNumber(bare[0]);
+    if (Number.isFinite(current)) return { pct: clamp((current / max) * 100, 0, 100), current, max, kind: "ratio" };
   }
   return null;
 }

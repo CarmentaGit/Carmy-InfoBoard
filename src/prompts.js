@@ -63,7 +63,9 @@ export function buildBoardTemplate() {
     ? keysInOrder.map(k => {
         const field = keyToField.get(k) || {};
         const disp = field.display || "text";
-        const amount = field.barFormat === "ratio" ? "[current]/[max]" : "[%]";
+        const amount = field.barFormat === "ratio"
+          ? (Number(field.barMax) > 0 ? `[current]/${Number(field.barMax)}` : "[current]/[max]")
+          : "[%]";
         if (disp === "bar_only") return `${k}: ${amount}`;
         if (disp === "bar_text") return `${k}: ${amount} - [...]`;
         return `${k}: [...]`;

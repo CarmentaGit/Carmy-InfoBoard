@@ -190,6 +190,7 @@ npm run lint
 ### v2.2.2
 - Bars understand **current/max** values like `18/20` or `3 out of 4` (HP, mana, counters...), not just percentages
 - New "Bar value" option in the field editor: Percent (45%) or Current / max (18/20). It changes what the bot is asked to write
+- Optional fixed **Max** for current/max bars (e.g. 20 HP): the bot is told the max, and a plain `15` shows as 15/20. Leave it empty if the max can change
 - "Bar only" fields with current/max show the numbers next to the label
 
 ### v2.2.1

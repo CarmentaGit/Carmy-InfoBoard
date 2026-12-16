@@ -230,9 +230,9 @@ export function chips(label, items) {
   return wrap;
 }
 
-export function barOnly(label, textValue) {
+export function barOnly(label, textValue, maxValue = 0) {
   if (!textValue || String(textValue).trim() === "") return null;
-  const bar = parseBar(textValue);
+  const bar = parseBar(textValue, maxValue);
   if (!bar) return null;
 
   // "18/20" style values: show the numbers too, a bar alone can't tell 18/20 from 90/100
@@ -247,9 +247,9 @@ export function barOnly(label, textValue) {
   ]);
 }
 
-export function barWithText(label, textValue) {
+export function barWithText(label, textValue, maxValue = 0) {
   if (!textValue || String(textValue).trim() === "") return null;
-  const pct = parseBar(textValue)?.pct ?? 0;
+  const pct = parseBar(textValue, maxValue)?.pct ?? 0;
 
   return el("div", { class: "ibs-field" }, [
     el("div", { class: "ibs-field-label" }, [label]),
@@ -258,6 +258,11 @@ export function barWithText(label, textValue) {
     ]),
     el("div", { class: "ibs-field-value subtle" }, [String(textValue)]),
   ]);
+}
+
+// A field's fixed max ("Current / max" bars with a max set), else 0
+function barMaxOf(f) {
+  return f?.barFormat === "ratio" && Number(f.barMax) > 0 ? Number(f.barMax) : 0;
 }
 
 // 18 -> "18", 2.5 -> "2.5", 0.30000000000000004 -> "0.3"
@@ -270,7 +275,7 @@ export function normalizeForCompare(v) {
 }
 
 // Glow on values that changed since the previous board, plus a +/- badge for bars
-export function decorateChange(node, key, value, isBar) {
+export function decorateChange(node, key, value, isBar, maxValue = 0) {
   if (!node || !prefs.highlightChanges || !view.previousBoard) return node;
   const before = view.previousBoard[key];
   if (before === undefined || normalizeForCompare(before) === normalizeForCompare(value)) return node;
@@ -279,8 +284,8 @@ export function decorateChange(node, key, value, isBar) {
   node.setAttribute("title", `Before: ${before}`);
 
   if (isBar) {
-    const a = parseBar(before);
-    const b = parseBar(value);
+    const a = parseBar(before, maxValue);
+    const b = parseBar(value, maxValue);
     // Same kind: difference in its own units (18/20 -> 15/20 is ▼3); else in percent points
     const diff = a && b ? (a.kind === b.kind ? b.current - a.current : Math.round(b.pct - a.pct)) : 0;
     if (diff) {
@@ -324,10 +329,10 @@ export function renderBoard(data, prevData = null) {
           node = field(label, value, { mono: true, subtle });
           break;
         case "bar_only":
-          node = barOnly(label, value);
+          node = barOnly(label, value, barMaxOf(f));
           break;
         case "bar_text":
-          node = barWithText(label, value);
+          node = barWithText(label, value, barMaxOf(f));
           break;
         case "text":
         default:
@@ -337,7 +342,7 @@ export function renderBoard(data, prevData = null) {
 
       if (node) {
         usedKeys.add(key);
-        decorateChange(node, key, value, f.display === "bar_only" || f.display === "bar_text");
+        decorateChange(node, key, value, f.display === "bar_only" || f.display === "bar_text", barMaxOf(f));
         bodyNodes.push(node);
       }
     }

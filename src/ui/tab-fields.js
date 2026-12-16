@@ -78,7 +78,7 @@ export function renderFieldsTab(win) {
     const left = el("div", { class: "ibs-li-left" }, [
       el("div", { class: "ibs-li-key" }, [f.key || "(no key)"]),
       el("div", { class: "ibs-li-meta" }, [
-        `${f.label || f.key || ""} • ${prettyDisplay(f.display)}${f.barFormat === "ratio" && String(f.display).startsWith("bar") ? " (18/20)" : ""}${f.subtle ? " • subtle" : ""}`
+        `${f.label || f.key || ""} • ${prettyDisplay(f.display)}${f.barFormat === "ratio" && String(f.display).startsWith("bar") ? (Number(f.barMax) > 0 ? ` (of ${f.barMax})` : " (18/20)") : ""}${f.subtle ? " • subtle" : ""}`
       ])
     ]);
 
@@ -180,9 +180,22 @@ async function openFieldEditor(win, sectionIndex, fieldIndex, mode) {
   barFormatSelect.value = current.barFormat === "ratio" ? "ratio" : "percent";
   const barFormatRow = labeled("Bar value", barFormatSelect);
   barFormatRow.append(el("div", { class: "ibs-hint" }, ["What the bot is asked to write. Both kinds always show as a bar."]));
+
+  const barMaxInput = el("input", {
+    class: "ibs-input", type: "number", min: "1", step: "any",
+    value: Number(current.barMax) > 0 ? String(current.barMax) : "",
+    placeholder: "Max (e.g. 20). Empty: the bot decides",
+  });
+  const barMaxRow = labeled("Max", barMaxInput);
+  barMaxRow.append(el("div", { class: "ibs-hint" }, ["Set it for a fixed max like 20 HP. Leave it empty if the max can change (the bot writes it, like 18/25)."]));
+
   const isBar = () => displaySelect.value === "bar_only" || displaySelect.value === "bar_text";
-  const syncBarFormat = () => { barFormatRow.style.display = isBar() ? "" : "none"; };
+  const syncBarFormat = () => {
+    barFormatRow.style.display = isBar() ? "" : "none";
+    barMaxRow.style.display = isBar() && barFormatSelect.value === "ratio" ? "" : "none";
+  };
   displaySelect.addEventListener("change", syncBarFormat);
+  barFormatSelect.addEventListener("change", syncBarFormat);
   syncBarFormat();
 
   const subtleToggle = checkboxRow("Subtle text", !!current.subtle, "Softer color (good for secondary info).");
@@ -198,6 +211,7 @@ async function openFieldEditor(win, sectionIndex, fieldIndex, mode) {
       labeled("Label", labelInput),
       labeled("Display type", displaySelect),
       barFormatRow,
+      barMaxRow,
       subtleToggle,
       error,
     ]),
@@ -215,7 +229,12 @@ async function openFieldEditor(win, sectionIndex, fieldIndex, mode) {
       display: displaySelect.value || "text",
       subtle: subtleToggle.querySelector("input")?.checked || false,
     };
-    if (isBar() && barFormatSelect.value === "ratio") field.barFormat = "ratio";
+    if (isBar() && barFormatSelect.value === "ratio") {
+      field.barFormat = "ratio";
+      const max = Number(barMaxInput.value);
+      if (barMaxInput.value.trim() && !(max > 0)) return { error: "Max must be a number above 0 (or empty)." };
+      if (max > 0) field.barMax = max;
+    }
     return { field };
   };
 
