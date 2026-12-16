@@ -2,6 +2,8 @@
 
 export const MODULE_ID = "infoboard_sidebar";
 export const VERSION = "2.2.1";
+// Below this the panel is basically invisible
+export const MIN_PANEL_OPACITY = 0.2;
 
 // Old localStorage keys (v1.x / v2.0). Only read once, for migration.
 export const LEGACY_PREFS_KEY = `${MODULE_ID}_prefs_v2`;

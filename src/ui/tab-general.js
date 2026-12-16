@@ -8,6 +8,7 @@ import { updateGenerateButtonVisibility, applyPanelOpacity } from "./panel.js";
 import { scopeBar } from "./scope-bar.js";
 import { activateScope, getScopeInfo, isOnDemandForBot, setOnDemandForBot } from "../scope.js";
 import { el } from "../utils.js";
+import { MIN_PANEL_OPACITY } from "../constants.js";
 
 function modeCards(win) {
   // With the per-bot On demand switch, the cards show (and change) the global board's mode
@@ -116,7 +117,7 @@ export function renderGeneralTab(win) {
       applyPanelOpacity();
     }, "Off keeps the dark glass look."),
 
-    sliderRow("Panel opacity", prefs.panelOpacity, 0, 1, 0.01, (v) => {
+    sliderRow("Panel opacity", prefs.panelOpacity, MIN_PANEL_OPACITY, 1, 0.01, (v) => {
       prefs.panelOpacity = v;
       savePrefs();
       applyPanelOpacity();

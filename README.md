@@ -190,6 +190,7 @@ npm run lint
 - New: **On demand for <bot> only**. A bot can keep the global board but only get one when you press 📥, while every other bot stays automatic (Settings → General)
 - Fixed: on phones the panel could cover SillyTavern's message box and Send button. It now stops right above it, and follows it when the box grows
 - Fixed: small layout slips in the phone settings sheet (tab spacing, the board bar not stacking)
+- Panel opacity can no longer go below 20% (a 0% panel is invisible)
 
 ### v2.2.0
 - **Per-bot boards**: each character or group can have its own fields, prompt, mode and model

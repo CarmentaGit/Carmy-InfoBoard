@@ -8,6 +8,7 @@ import { showToast } from "../st.js";
 import { prefs, active, view } from "../state.js";
 import { openSettings } from "./settings-window.js";
 import { el, clamp } from "../utils.js";
+import { MIN_PANEL_OPACITY } from "../constants.js";
 
 export let root, panel, content, generateBtn;
 
@@ -170,10 +171,11 @@ export function applyPanelOpacity() {
   root?.classList.toggle("ibs-theme-st", !!prefs.useThemeColors);
   root?.classList.toggle("ibs-no-blur", prefs.panelBlur === false);
   if (!panel) return;
-  const pct = Math.round(clamp(Number(prefs.panelOpacity) || 0, 0, 1) * 100);
+  const opacity = clamp(Number(prefs.panelOpacity) || 0, MIN_PANEL_OPACITY, 1);
+  const pct = Math.round(opacity * 100);
   panel.style.backgroundColor = prefs.useThemeColors
     ? `color-mix(in srgb, var(--SmartThemeBlurTintColor, rgb(16,16,16)) ${pct}%, transparent)`
-    : `rgba(16,16,16,${prefs.panelOpacity})`;
+    : `rgba(16,16,16,${opacity})`;
 }
 
 // ----- rendering helpers -----

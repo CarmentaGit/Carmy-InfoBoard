@@ -252,3 +252,9 @@ test("'On demand for <bot> only' keeps the global board but stops auto boards fo
   await ib.interceptor([]);
   assert.match(ib.calls.injected[1], /Posture/);
 });
+
+test("panel opacity can't end up invisible", async () => {
+  const ib = await bootExtension({ chat: replyChat(), settings: { prefs: { panelOpacity: 0 } } });
+  assert.equal(ib.settings().prefs.panelOpacity, 0.2);
+  assert.match(ib.doc.getElementById("ibs-panel").style.backgroundColor, /0\.2\)/);
+});

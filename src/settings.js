@@ -1,5 +1,5 @@
 // Settings storage (ST extensionSettings), v1/v2 migration, and connection profiles.
-import { MODULE_ID, VERSION, LEGACY_PREFS_KEY, LEGACY_LAYOUT_KEY, LEGACY_PROMPT_KEY, LEGACY_CACHE_KEY, LEGACY_MARKER, DEFAULT_PREFS, DEFAULT_LAYOUT, DEFAULT_CUSTOM_PROMPT } from "./constants.js";
+import { MODULE_ID, VERSION, LEGACY_PREFS_KEY, LEGACY_LAYOUT_KEY, LEGACY_PROMPT_KEY, LEGACY_CACHE_KEY, LEGACY_MARKER, MIN_PANEL_OPACITY, DEFAULT_PREFS, DEFAULT_LAYOUT, DEFAULT_CUSTOM_PROMPT } from "./constants.js";
 import { updateInjection } from "./generation.js";
 import { log, getSTContext } from "./st.js";
 import { prefs, setPrefs, active, activeBoardFields } from "./state.js";
@@ -69,6 +69,10 @@ export function loadSettings() {
     s.prefs._legacyProfileName = s.prefs.manualProfile;
     delete s.prefs.manualProfile;
   }
+
+  // An (almost) invisible panel is never what anyone wants
+  const op = Number(s.prefs.panelOpacity);
+  s.prefs.panelOpacity = Number.isFinite(op) ? Math.min(1, Math.max(MIN_PANEL_OPACITY, op)) : DEFAULT_PREFS.panelOpacity;
 
   // historyLimit used to be saved as a string sometimes
   if (s.prefs.historyLimit !== "all") {
