@@ -339,3 +339,21 @@ test("current/max bars with a fixed max", async () => {
   const f = ib.settings().layout.sections[0].fields.at(-1);
   assert.equal(f.barMax, 50);
 });
+
+test("a 📥 board beats a board written in the message text, also after a reload", async () => {
+  const chat = [{ is_user: false, name: "Ann", mes: board({ Location: "old text board" }), swipe_id: 0 }];
+  const ib = await bootExtension({
+    chat,
+    settings: { prefs: { pullMode: "manual", manualProfileId: "p1" } },
+    sendRequest: () => ({ content: "```\nPosture: sitting\nLocation: fresh manual board\n```" }),
+  });
+  assert.equal(chat[0].extra.infoboard.source, "reply");
+  ib.doc.querySelector(".ibs-generate-btn").click();
+  await ib.tick(50);
+  assert.equal(chat[0].extra.infoboard.data.Location, "fresh manual board");
+
+  // Same chat opened again (another device / page reload)
+  const again = await bootExtension({ chat, settings: ib.settings() });
+  assert.equal(chat[0].extra.infoboard.source, "manual", "text board didn't overwrite it");
+  assert.match(again.doc.querySelector(".ibs-content").textContent, /fresh manual board/);
+});

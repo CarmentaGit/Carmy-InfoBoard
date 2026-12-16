@@ -192,6 +192,7 @@ npm run lint
 - New "Bar value" option in the field editor: Percent (45%) or Current / max (18/20). It changes what the bot is asked to write
 - Optional fixed **Max** for current/max bars (e.g. 20 HP): the bot is told the max, and a plain `15` shows as 15/20. Leave it empty if the max can change
 - "Bar only" fields with current/max show the numbers next to the label
+- Fixed: a board made with 📥 could be replaced by an older board the bot wrote into the message text (e.g. after a reload or on another device)
 
 ### v2.2.1
 - New: **Except <bot>: only when I press 📥**. A bot can keep the global board but only get one when you press 📥, while every other bot stays automatic (Settings → General)

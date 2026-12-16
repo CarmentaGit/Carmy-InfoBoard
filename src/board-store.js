@@ -44,13 +44,17 @@ export function resolveBoardForMessage(index) {
   const msg = ctx?.chat?.[index];
   if (!msg || msg.is_user || msg.is_system) return { board: null, changed: false };
 
+  const stored = getStoredBoard(msg);
+  // A board made with 📥 for this swipe beats a board written in the message text.
+  // (Some presets make the bot write a board even in On demand mode; that one is older.)
+  if (stored?.source === "manual") return { board: stored.data, changed: false };
+
   const fromText = extractBoardFromText(msg.mes);
   if (fromText) {
     const changed = storeBoardOnMessage(index, fromText.data, "reply");
     return { board: fromText.data, changed };
   }
 
-  const stored = getStoredBoard(msg);
   // A "reply" board whose text is gone (message edited) is stale
   if (stored && stored.source !== "reply") return { board: stored.data, changed: false };
   return { board: null, changed: false };
