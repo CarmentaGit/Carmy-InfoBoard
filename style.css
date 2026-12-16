@@ -649,6 +649,14 @@ body.ibs-hide-boards .mes_text .ibs-board-in-chat {
   animation: ibs-changed-pulse 1.6s ease-out;
 }
 
+.ibs-bar-count {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(255,255,255,0.75);
+}
+
 .ibs-delta {
   margin-left: 6px;
   padding: 0 5px;

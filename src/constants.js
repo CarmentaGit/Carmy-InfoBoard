@@ -1,7 +1,7 @@
 // Fixed values: ids, legacy keys, ST enums, and the defaults.
 
 export const MODULE_ID = "infoboard_sidebar";
-export const VERSION = "2.2.1";
+export const VERSION = "2.2.2";
 // Below this the panel is basically invisible
 export const MIN_PANEL_OPACITY = 0.2;
 

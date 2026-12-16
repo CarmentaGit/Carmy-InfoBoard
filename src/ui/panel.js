@@ -2,7 +2,7 @@
 import { getLastBotMessageIndex } from "../board-store.js";
 import { refreshFromChat } from "../chat.js";
 import { manualPullInfoBoard } from "../generation.js";
-import { getPercent, splitToChips } from "../parser.js";
+import { parseBar, splitToChips } from "../parser.js";
 import { persistSettings, savePrefs } from "../settings.js";
 import { showToast } from "../st.js";
 import { prefs, active, view } from "../state.js";
@@ -232,20 +232,24 @@ export function chips(label, items) {
 
 export function barOnly(label, textValue) {
   if (!textValue || String(textValue).trim() === "") return null;
-  const pct = getPercent(textValue);
-  if (pct === null) return null;
+  const bar = parseBar(textValue);
+  if (!bar) return null;
+
+  // "18/20" style values: show the numbers too, a bar alone can't tell 18/20 from 90/100
+  const labelRow = el("div", { class: "ibs-field-label" }, [label]);
+  if (bar.kind === "ratio") labelRow.append(el("span", { class: "ibs-bar-count" }, [`${fmtNumber(bar.current)}/${fmtNumber(bar.max)}`]));
 
   return el("div", { class: "ibs-field" }, [
-    el("div", { class: "ibs-field-label" }, [label]),
+    labelRow,
     el("div", { class: "ibs-bar" }, [
-      el("div", { class: "ibs-bar-fill", style: `width:${pct}%;` })
+      el("div", { class: "ibs-bar-fill", style: `width:${bar.pct}%;` })
     ])
   ]);
 }
 
 export function barWithText(label, textValue) {
   if (!textValue || String(textValue).trim() === "") return null;
-  const pct = getPercent(textValue) ?? 0;
+  const pct = parseBar(textValue)?.pct ?? 0;
 
   return el("div", { class: "ibs-field" }, [
     el("div", { class: "ibs-field-label" }, [label]),
@@ -254,6 +258,11 @@ export function barWithText(label, textValue) {
     ]),
     el("div", { class: "ibs-field-value subtle" }, [String(textValue)]),
   ]);
+}
+
+// 18 -> "18", 2.5 -> "2.5", 0.30000000000000004 -> "0.3"
+function fmtNumber(n) {
+  return String(Math.round(n * 100) / 100);
 }
 
 export function normalizeForCompare(v) {
@@ -270,11 +279,12 @@ export function decorateChange(node, key, value, isBar) {
   node.setAttribute("title", `Before: ${before}`);
 
   if (isBar) {
-    const a = getPercent(before);
-    const b = getPercent(value);
-    if (a !== null && b !== null && a !== b) {
-      const diff = b - a;
-      const badge = el("span", { class: `ibs-delta ${diff > 0 ? "up" : "down"}` }, [`${diff > 0 ? "▲" : "▼"}${Math.abs(diff)}`]);
+    const a = parseBar(before);
+    const b = parseBar(value);
+    // Same kind: difference in its own units (18/20 -> 15/20 is ▼3); else in percent points
+    const diff = a && b ? (a.kind === b.kind ? b.current - a.current : Math.round(b.pct - a.pct)) : 0;
+    if (diff) {
+      const badge = el("span", { class: `ibs-delta ${diff > 0 ? "up" : "down"}` }, [`${diff > 0 ? "▲" : "▼"}${fmtNumber(Math.abs(diff))}`]);
       node.querySelector(".ibs-field-label")?.append(badge);
     }
   }

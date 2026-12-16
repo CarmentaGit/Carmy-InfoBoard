@@ -258,3 +258,46 @@ test("panel opacity can't end up invisible", async () => {
   assert.equal(ib.settings().prefs.panelOpacity, 0.2);
   assert.match(ib.doc.getElementById("ibs-panel").style.backgroundColor, /0\.2\)/);
 });
+
+test("bars understand current/max values like 18/20", async () => {
+  const chat = [
+    { is_user: false, name: "Ann", mes: "<info_board>\n```\nHP: 20/20\nMana: 40%\n```\n</info_board>", swipe_id: 0 },
+    { is_user: true, name: "Me", mes: "hit" },
+    { is_user: false, name: "Ann", mes: "<info_board>\n```\nHP: 15 / 20 - bruised\nMana: 3 out of 4\n```\n</info_board>", swipe_id: 0 },
+  ];
+  const ib = await bootExtension({
+    chat,
+    settings: {
+      prefs: { highlightChanges: true },
+      layout: { sections: [{ title: "Stats", fields: [
+        { key: "HP", label: "HP", display: "bar_only", barFormat: "ratio" },
+        { key: "Mana", label: "Mana", display: "bar_text" },
+      ] }] },
+    },
+  });
+  const fills = [...ib.doc.querySelectorAll(".ibs-bar-fill")].map(e => e.style.width);
+  assert.deepEqual(fills, ["75%", "75%"]);
+  assert.equal(ib.doc.querySelector(".ibs-bar-count").textContent, "15/20");
+  const deltas = [...ib.doc.querySelectorAll(".ibs-delta")].map(e => e.textContent);
+  assert.deepEqual(deltas, ["▼5", "▲35"], "HP in its own units, Mana in percent points");
+
+  await ib.interceptor([]);
+  assert.match(ib.calls.injected[1], /HP: \[current\]\/\[max\]/);
+  assert.match(ib.calls.injected[1], /Mana: \[%\] - \[\.\.\.\]/);
+});
+
+test("field editor can switch a bar to current/max", async () => {
+  const ib = await bootExtension({ chat: replyChat() });
+  await ib.openSettings(1);
+  [...ib.doc.querySelectorAll(".ibs-btn")].find(b => b.textContent === "+ Add field").click();
+  await ib.tick(10);
+  const popup = ib.calls.popups.at(-1);
+  const [display, barFormat] = popup.content.querySelectorAll("select");
+  popup.input("Key").value = "HP";
+  display.value = "bar_only";
+  display.dispatchEvent(new ib.w.Event("change"));
+  barFormat.value = "ratio";
+  assert.equal(popup.ok(), true);
+  await ib.tick(10);
+  assert.equal(ib.settings().layout.sections[0].fields.at(-1).barFormat, "ratio");
+});

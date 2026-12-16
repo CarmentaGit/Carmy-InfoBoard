@@ -88,13 +88,32 @@ export function stripBoardsFromText(text) {
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
+const toNumber = (s) => parseFloat(String(s).replace(",", "."));
+
+// Bar values: "45%" or "18/20" (also "18 out of 20"). Whichever comes first in the text wins.
+// Returns { pct (0-100), current, max, kind: "percent" | "ratio" } or null.
+export function parseBar(value) {
+  if (value === null || value === undefined) return null;
+  const s = String(value);
+  const percent = s.match(/(-?\d+(?:[.,]\d+)?)\s*%/);
+  const ratio = s.match(/(-?\d+(?:[.,]\d+)?)\s*(?:\/|\bout of\b)\s*(\d+(?:[.,]\d+)?)/i);
+
+  if (percent && (!ratio || percent.index <= ratio.index)) {
+    const n = toNumber(percent[1]);
+    if (!Number.isFinite(n)) return null;
+    return { pct: clamp(n, 0, 100), current: n, max: 100, kind: "percent" };
+  }
+  if (ratio) {
+    const current = toNumber(ratio[1]);
+    const max = toNumber(ratio[2]);
+    if (!Number.isFinite(current) || !(max > 0)) return null;
+    return { pct: clamp((current / max) * 100, 0, 100), current, max, kind: "ratio" };
+  }
+  return null;
+}
+
 export function getPercent(value) {
-  if (!value) return null;
-  const m = String(value).match(/(\d{1,3})\s*%/);
-  if (!m) return null;
-  const n = parseInt(m[1], 10);
-  if (Number.isNaN(n)) return null;
-  return clamp(n, 0, 100);
+  return parseBar(value)?.pct ?? null;
 }
 
 export function splitToChips(value) {

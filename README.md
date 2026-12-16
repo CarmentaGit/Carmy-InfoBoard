@@ -10,7 +10,7 @@ Made for **story-driven RP**, not stats or DnD.
 ## ✨ Features
 
 - A "Current State" sidebar for your RP, split into sections (Presence, Mind, Connection, World... or whatever you make)
-- Fields can be text, chips, bars, or a monospace "thought" line
+- Fields can be text, chips, bars (`45%` or `18/20`), or a monospace "thought" line
 - **Per-bot boards**: give each character (or group) their own fields, prompt, mode and model
 - **Save the board into the character card**, so it comes along when you share the bot
 - Two ways to make boards:
@@ -115,6 +115,7 @@ The settings window has three tabs. The most-used options are up front and the r
 ### ▦ Fields
 - Sections and the fields inside them
 - Display type per field: Text, Text + Bar, Bar only, Chips, Monospace
+- Bars can be a percent (`45%`) or current/max (`18/20`), great for HP, mana or counters
 - "Fields found in the last board": click one to add it
 
 ### ✎ Prompt
@@ -185,6 +186,11 @@ npm run lint
 ---
 
 ## 📝 Changelog
+
+### v2.2.2
+- Bars understand **current/max** values like `18/20` or `3 out of 4` (HP, mana, counters...), not just percentages
+- New "Bar value" option in the field editor: Percent (45%) or Current / max (18/20). It changes what the bot is asked to write
+- "Bar only" fields with current/max show the numbers next to the label
 
 ### v2.2.1
 - New: **Except <bot>: only when I press 📥**. A bot can keep the global board but only get one when you press 📥, while every other bot stays automatic (Settings → General)

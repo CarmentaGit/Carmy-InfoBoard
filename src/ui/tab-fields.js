@@ -78,7 +78,7 @@ export function renderFieldsTab(win) {
     const left = el("div", { class: "ibs-li-left" }, [
       el("div", { class: "ibs-li-key" }, [f.key || "(no key)"]),
       el("div", { class: "ibs-li-meta" }, [
-        `${f.label || f.key || ""} • ${prettyDisplay(f.display)}${f.subtle ? " • subtle" : ""}`
+        `${f.label || f.key || ""} • ${prettyDisplay(f.display)}${f.barFormat === "ratio" && String(f.display).startsWith("bar") ? " (18/20)" : ""}${f.subtle ? " • subtle" : ""}`
       ])
     ]);
 
@@ -171,6 +171,20 @@ async function openFieldEditor(win, sectionIndex, fieldIndex, mode) {
   );
   displaySelect.value = current.display || "text";
 
+  // Only for bars: "45%" or "18/20" (HP, mana, counters...)
+  const barFormatSelect = el("select", { class: "ibs-select" });
+  barFormatSelect.append(
+    el("option", { value: "percent" }, ["Percent (45%)"]),
+    el("option", { value: "ratio" }, ["Current / max (18/20)"])
+  );
+  barFormatSelect.value = current.barFormat === "ratio" ? "ratio" : "percent";
+  const barFormatRow = labeled("Bar value", barFormatSelect);
+  barFormatRow.append(el("div", { class: "ibs-hint" }, ["What the bot is asked to write. Both kinds always show as a bar."]));
+  const isBar = () => displaySelect.value === "bar_only" || displaySelect.value === "bar_text";
+  const syncBarFormat = () => { barFormatRow.style.display = isBar() ? "" : "none"; };
+  displaySelect.addEventListener("change", syncBarFormat);
+  syncBarFormat();
+
   const subtleToggle = checkboxRow("Subtle text", !!current.subtle, "Softer color (good for secondary info).");
   const error = el("div", { class: "ibs-hint ibs-form-error" });
 
@@ -183,6 +197,7 @@ async function openFieldEditor(win, sectionIndex, fieldIndex, mode) {
       labeled("Key", keyInput),
       labeled("Label", labelInput),
       labeled("Display type", displaySelect),
+      barFormatRow,
       subtleToggle,
       error,
     ]),
@@ -194,14 +209,14 @@ async function openFieldEditor(win, sectionIndex, fieldIndex, mode) {
     if (!key) return { error: "Key is required." };
     const dup = (sec.fields || []).some((f, i) => String(f.key) === key && i !== fieldIndex);
     if (dup) return { error: `"${key}" already exists in this category.` };
-    return {
-      field: {
-        key,
-        label: shallowText(labelInput.value) || key,
-        display: displaySelect.value || "text",
-        subtle: subtleToggle.querySelector("input")?.checked || false,
-      },
+    const field = {
+      key,
+      label: shallowText(labelInput.value) || key,
+      display: displaySelect.value || "text",
+      subtle: subtleToggle.querySelector("input")?.checked || false,
     };
+    if (isBar() && barFormatSelect.value === "ratio") field.barFormat = "ratio";
+    return { field };
   };
 
   const save = (newField) => {
