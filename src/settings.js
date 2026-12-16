@@ -104,7 +104,7 @@ export function persistSettings() {
     s.layout = active.layout;
     s.customPrompt = active.customPrompt;
     prefs.promptMode = active.promptMode;
-    prefs.pullMode = active.pullMode;
+    if (!active.onDemandOverride) prefs.pullMode = active.pullMode;
     prefs.manualProfileId = active.manualProfileId;
   }
   s.version = VERSION;

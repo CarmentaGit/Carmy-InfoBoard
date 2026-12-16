@@ -60,16 +60,18 @@ export function activateScope() {
   let cfg = scope ? s.perBot[scope.key] : null;
 
   // First time we see a character whose card carries a board: use it
-  if (scope && !cfg) {
+  // (an entry that only holds the On demand switch doesn't count as "seen")
+  if (scope && (!cfg || (!cfg.layout && !cfg.useGlobal))) {
     const card = getCardBoard();
     if (card) {
-      cfg = s.perBot[scope.key] = configFromCard(card, scope.name);
+      cfg = s.perBot[scope.key] = Object.assign(configFromCard(card, scope.name), cfg?.onDemand ? { onDemand: true } : {});
       ctxSaveSoon();
       showToast(`Using the InfoBoard that came with ${scope.name}'s card.`, "info");
     }
   }
 
-  if (cfg && !cfg.useGlobal) {
+  active.onDemandOverride = false;
+  if (cfg && cfg.layout && !cfg.useGlobal) {
     cfg.layout = sanitizeLayout(cfg.layout);
     cfg.customPrompt = cfg.customPrompt ? stripLegacyMarker(cfg.customPrompt) : DEFAULT_CUSTOM_PROMPT;
     cfg.promptMode = cfg.promptMode === "custom" ? "custom" : "schema";
@@ -89,6 +91,11 @@ export function activateScope() {
     active.promptMode = prefs.promptMode || "schema";
     active.pullMode = prefs.pullMode === "manual" ? "manual" : "auto";
     active.manualProfileId = prefs.manualProfileId || "";
+    // Global board, but this bot only gets boards when you press 📥
+    if (cfg?.onDemand && active.pullMode !== "manual") {
+      active.onDemandOverride = true;
+      active.pullMode = "manual";
+    }
   }
   updateGenerateButtonVisibility?.();
 }
@@ -128,6 +135,7 @@ export function createPerBotConfig() {
     pullMode: active.pullMode,
     manualProfileId: "", // per-bot default: current connection
     createdAt: Date.now(),
+    ...(s.perBot[scope.key]?.onDemand ? { onDemand: true } : {}),
   };
   activateScope();
   persistSettings();
@@ -154,7 +162,9 @@ export function deleteParkedConfig() {
   const s = getSettingsStore();
   const scope = getScopeInfo();
   if (!s || !scope || !getParkedConfig()) return false;
-  if (getCardBoard()) s.perBot[scope.key] = { name: scope.name, useGlobal: true };
+  const onDemand = s.perBot[scope.key]?.onDemand ? { onDemand: true } : {};
+  if (getCardBoard()) s.perBot[scope.key] = { name: scope.name, useGlobal: true, ...onDemand };
+  else if (onDemand.onDemand) s.perBot[scope.key] = { name: scope.name, ...onDemand };
   else delete s.perBot[scope.key];
   persistSettings();
   return true;
@@ -183,6 +193,32 @@ export function loadBoardFromCard() {
   const card = getCardBoard();
   if (!s || !scope || !card) return false;
   s.perBot[scope.key] = configFromCard(card, scope.name);
+  activateScope();
+  persistSettings();
+  updateInjection();
+  return true;
+}
+
+// While on the global board: make this one bot On demand (📥) instead of automatic
+export function isOnDemandForBot() {
+  const scope = getScopeInfo();
+  return !!(scope && getSettingsStore()?.perBot?.[scope.key]?.onDemand);
+}
+
+export function setOnDemandForBot(on) {
+  const s = getSettingsStore();
+  const scope = getScopeInfo();
+  if (!s || !scope) return false;
+  s.perBot = s.perBot || {};
+  const cfg = s.perBot[scope.key];
+  if (on) {
+    if (cfg) cfg.onDemand = true;
+    else s.perBot[scope.key] = { name: scope.name, onDemand: true };
+  } else if (cfg) {
+    delete cfg.onDemand;
+    // Nothing else stored for this bot: drop the entry
+    if (!cfg.layout && !cfg.useGlobal) delete s.perBot[scope.key];
+  }
   activateScope();
   persistSettings();
   updateInjection();

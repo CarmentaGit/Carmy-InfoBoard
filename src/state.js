@@ -11,6 +11,7 @@ export function setPrefs(next) {
 // The board settings in effect for the current chat. activateScope() fills this
 // from the global settings or from the bot's own board (settings.perBot[scopeKey]).
 export const active = {
+  onDemandOverride: false, // global board, but this bot is switched to On demand (perBot[key].onDemand)
   scopeKey: null,          // null = global board, else "char:<avatar>" / "group:<id>"
   layout: structuredClone(DEFAULT_LAYOUT),
   customPrompt: DEFAULT_CUSTOM_PROMPT,

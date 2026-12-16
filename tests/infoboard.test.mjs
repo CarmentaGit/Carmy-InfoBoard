@@ -212,3 +212,43 @@ test("on phones the panel stops above SillyTavern's message box", async () => {
   await ib.tick(50);
   assert.equal(panel.style.getPropertyValue("--ibs-bottom-gap"), "");
 });
+
+test("'On demand for <bot> only' keeps the global board but stops auto boards for that bot", async () => {
+  const ib = await bootExtension({ chat: replyChat() });
+  await ib.openSettings(0);
+  const row = [...ib.doc.querySelectorAll(".ibs-toggle-row")].find(r => r.textContent.startsWith("On demand for Ann only"));
+  assert.ok(row, "switch is shown on the global board");
+  const input = row.querySelector("input");
+  input.checked = true;
+  input.dispatchEvent(new ib.w.Event("change"));
+  await ib.tick(20);
+
+  const s = ib.settings();
+  assert.equal(s.perBot["char:a.png"].onDemand, true);
+  assert.equal(s.prefs.pullMode, "auto", "global mode untouched");
+  await ib.interceptor([]);
+  assert.equal(ib.calls.injected[1], "", "Ann: nothing injected");
+  assert.notEqual(ib.doc.querySelector(".ibs-generate-btn").style.display, "none", "📥 shown for Ann");
+
+  await ib.switchCharacter(1);
+  await ib.interceptor([]);
+  assert.match(ib.calls.injected[1], /Posture/, "Bob still automatic");
+  assert.equal(s.prefs.pullMode, "auto");
+
+  // Ann has no custom board, so she still uses the global fields
+  await ib.switchCharacter(0);
+  assert.ok(!s.perBot["char:a.png"].layout);
+  assert.equal(s.prefs.pullMode, "auto", "persisting while on demand doesn't leak into global");
+
+  // Switch off again: the empty entry is removed
+  await ib.openSettings(0);
+  const row2 = [...ib.doc.querySelectorAll(".ibs-toggle-row")].find(r => r.textContent.startsWith("On demand for Ann only"));
+  const input2 = row2.querySelector("input");
+  assert.equal(input2.checked, true);
+  input2.checked = false;
+  input2.dispatchEvent(new ib.w.Event("change"));
+  await ib.tick(20);
+  assert.equal(s.perBot["char:a.png"], undefined);
+  await ib.interceptor([]);
+  assert.match(ib.calls.injected[1], /Posture/);
+});

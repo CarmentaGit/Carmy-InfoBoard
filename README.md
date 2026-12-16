@@ -87,6 +87,8 @@ By default every bot shares the **Global board**. In the settings, click **Custo
 - Mode (Automatic / On demand)
 - Model for the board (defaults to your current connection)
 
+Just want one bot to stop making boards on its own? While it's on the global board, switch on **On demand for <name> only** under the mode cards. It keeps the global fields, but only gets a board when you press 📥.
+
 Changed your mind? **Use global** switches the bot back to the global board, but keeps its custom one parked. **Use <name>'s board** brings it back, and **Delete it** removes it for good.
 
 ### 💾 Boards in character cards
@@ -185,7 +187,9 @@ npm run lint
 ## 📝 Changelog
 
 ### v2.2.1
+- New: **On demand for <bot> only**. A bot can keep the global board but only get one when you press 📥, while every other bot stays automatic (Settings → General)
 - Fixed: on phones the panel could cover SillyTavern's message box and Send button. It now stops right above it, and follows it when the box grows
+- Fixed: small layout slips in the phone settings sheet (tab spacing, the board bar not stacking)
 
 ### v2.2.0
 - **Per-bot boards**: each character or group can have its own fields, prompt, mode and model

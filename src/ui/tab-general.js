@@ -6,16 +6,24 @@ import { prefs, active } from "../state.js";
 import { toggleRow, selectRow, sliderRow, textRow, advancedBox } from "./components.js";
 import { updateGenerateButtonVisibility, applyPanelOpacity } from "./panel.js";
 import { scopeBar } from "./scope-bar.js";
+import { activateScope, getScopeInfo, isOnDemandForBot, setOnDemandForBot } from "../scope.js";
 import { el } from "../utils.js";
 
 function modeCards(win) {
+  // With the per-bot On demand switch, the cards show (and change) the global board's mode
+  const current = active.onDemandOverride ? prefs.pullMode : active.pullMode;
   const card = (value, icon, title, desc) => el("button", {
     type: "button",
-    class: `ibs-mode-card ${active.pullMode === value ? "active" : ""}`.trim(),
-    "aria-pressed": String(active.pullMode === value),
+    class: `ibs-mode-card ${current === value ? "active" : ""}`.trim(),
+    "aria-pressed": String(current === value),
     onclick: () => {
-      if (active.pullMode === value) return;
-      active.pullMode = value;
+      if (current === value) return;
+      if (active.onDemandOverride) {
+        prefs.pullMode = value;
+        activateScope();
+      } else {
+        active.pullMode = value;
+      }
       savePrefs();
       updateGenerateButtonVisibility();
       refreshFromChat();
@@ -42,6 +50,17 @@ export function renderGeneralTab(win) {
 
   // ----- How boards are made -----
   form.append(el("div", { class: "ibs-group-title" }, ["How should boards be made?"]), modeCards(win));
+
+  // On the global board in Automatic mode: let one bot opt out to On demand
+  const scope = getScopeInfo();
+  if (scope && !active.scopeKey && prefs.pullMode !== "manual") {
+    form.append(toggleRow(`On demand for ${scope.name} only`, isOnDemandForBot(), (v) => {
+      setOnDemandForBot(v);
+      updateGenerateButtonVisibility();
+      refreshFromChat();
+      win.render();
+    }, `${scope.name} keeps the global board, but only gets one when you press 📥. Other bots stay automatic.`));
+  }
 
   if (active.pullMode === "manual") {
     const hasService = !!getProfileService()?.sendRequest;

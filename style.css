@@ -848,6 +848,7 @@ button.ibs-section-title:focus-visible {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
+  box-sizing: border-box;
   z-index: 2147483647 !important;
   display: flex !important;
   align-items: center;
@@ -973,47 +974,6 @@ button.ibs-section-title:focus-visible {
   .ibs-modal-overlay,
   .ibs-modal {
     animation: none;
-  }
-}
-
-/* Phones: hide the sidebar while the settings sheet is open */
-@media (max-width: 520px) {
-  .ibs-modal-overlay {
-    padding: 0;
-    align-items: stretch;
-  }
-  .ibs-modal {
-    width: 100vw !important;
-    max-height: none !important;
-    height: 100dvh !important;
-    border-radius: 0 !important;
-    border: none !important;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .ibs-tabs {
-    margin: 0 12px 4px;
-  }
-  .ibs-modal-body {
-    padding: 12px !important;
-  }
-  .ibs-scope-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .ibs-scope-actions {
-    max-width: none;
-    justify-content: flex-start;
-  }
-  #ibs-panel {
-    right: 12px;
-    width: min(92vw, 360px);
-  }
-  #ibs-toggle {
-    right: 10px;
-  }
-  #ibs-root.ibs-settings-open {
-    display: none;
   }
 }
 
@@ -1179,5 +1139,46 @@ button.ibs-section-title:focus-visible {
 @media (max-width: 340px) {
   .ibs-mode-cards {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Phones: full-screen settings sheet, narrower panel. Keep this block last so it wins. */
+@media (max-width: 520px) {
+  .ibs-modal-overlay {
+    padding: 0;
+    align-items: stretch;
+  }
+  .ibs-modal {
+    width: 100vw !important;
+    max-height: none !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .ibs-tabs {
+    margin: 0 12px 4px;
+  }
+  .ibs-modal-body {
+    padding: 12px !important;
+  }
+  .ibs-scope-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ibs-scope-actions {
+    max-width: none;
+    justify-content: flex-start;
+  }
+  #ibs-panel {
+    right: 12px;
+    width: min(92vw, 360px);
+  }
+  #ibs-toggle {
+    right: 10px;
+  }
+  #ibs-root.ibs-settings-open {
+    display: none;
   }
 }
