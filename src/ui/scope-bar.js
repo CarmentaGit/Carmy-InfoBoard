@@ -22,7 +22,7 @@ export function scopeBar(win) {
         ? `Only ${scope?.name || "this bot"} uses these fields, prompt and mode.`
         : parked
           ? `${scope?.name || "This bot"} is using the global board. Its custom board is saved for later.`
-          : "Shared by every bot that doesn't have its own."
+          : `Shared by every bot that doesn't have its own. Customize it to give ${scope?.name || "this bot"} its own fields, prompt and mode.`
     ]),
   ]);
 
@@ -42,7 +42,7 @@ export function scopeBar(win) {
       win.render();
     } }, ["Delete it"]));
   } else if (scope && !isCustom) {
-    buttons.append(el("button", { class: "ibs-btn primary", onclick: () => {
+    buttons.append(el("button", { class: "ibs-btn primary", title: `Give ${scope.name} its own fields, prompt, mode and model`, onclick: () => {
       createPerBotConfig();
       refreshFromChat();
       showToast(`${scope.name} now has its own InfoBoard (copied from global).`, "success");

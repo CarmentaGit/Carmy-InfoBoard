@@ -517,6 +517,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .ibs-toggle-title {
@@ -536,6 +537,7 @@
   display: inline-block;
   width: 46px;
   height: 26px;
+  flex-shrink: 0; /* long hints must not squash the switch */
 }
 
 .ibs-switch input {
@@ -1140,6 +1142,53 @@ button.ibs-section-title:focus-visible {
   .ibs-mode-cards {
     grid-template-columns: 1fr;
   }
+}
+
+/* "Who does this apply to" tag next to section titles */
+.ibs-scope-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: rgba(255,255,255,0.6);
+  vertical-align: 1px;
+}
+
+.ibs-scope-tag.custom {
+  border-color: rgba(74,163,255,0.5);
+  background: rgba(74,163,255,0.12);
+  color: rgba(150,200,255,0.95);
+}
+
+/* The mode block: framed, so it's clear it belongs to the board shown at the top */
+.ibs-section-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.02);
+}
+
+.ibs-section-box.custom {
+  border-color: rgba(74,163,255,0.35);
+  background: rgba(74,163,255,0.04);
+}
+
+.ibs-section-box > .ibs-group-title {
+  margin-top: 0;
+}
+
+.ibs-section-box > .ibs-hint {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
 }
 
 /* Phones: full-screen settings sheet, narrower panel. Keep this block last so it wins. */

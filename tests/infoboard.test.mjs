@@ -213,10 +213,10 @@ test("on phones the panel stops above SillyTavern's message box", async () => {
   assert.equal(panel.style.getPropertyValue("--ibs-bottom-gap"), "");
 });
 
-test("'On demand for <bot> only' keeps the global board but stops auto boards for that bot", async () => {
+test("'Except <bot>: only when I press 📥' keeps the global board but stops auto boards for that bot", async () => {
   const ib = await bootExtension({ chat: replyChat() });
   await ib.openSettings(0);
-  const row = [...ib.doc.querySelectorAll(".ibs-toggle-row")].find(r => r.textContent.startsWith("On demand for Ann only"));
+  const row = [...ib.doc.querySelectorAll(".ibs-toggle-row")].find(r => r.textContent.startsWith("Except Ann"));
   assert.ok(row, "switch is shown on the global board");
   const input = row.querySelector("input");
   input.checked = true;
@@ -242,7 +242,7 @@ test("'On demand for <bot> only' keeps the global board but stops auto boards fo
 
   // Switch off again: the empty entry is removed
   await ib.openSettings(0);
-  const row2 = [...ib.doc.querySelectorAll(".ibs-toggle-row")].find(r => r.textContent.startsWith("On demand for Ann only"));
+  const row2 = [...ib.doc.querySelectorAll(".ibs-toggle-row")].find(r => r.textContent.startsWith("Except Ann"));
   const input2 = row2.querySelector("input");
   assert.equal(input2.checked, true);
   input2.checked = false;

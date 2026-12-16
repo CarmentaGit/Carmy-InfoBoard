@@ -42,6 +42,14 @@ function modeCards(win) {
   ]);
 }
 
+// Section title with a small tag saying who the settings apply to
+function groupTitle(text, who, highlight = false) {
+  return el("div", { class: "ibs-group-title" }, [
+    text,
+    el("span", { class: `ibs-scope-tag ${highlight ? "custom" : ""}`.trim() }, [who]),
+  ]);
+}
+
 // --- General tab UI ---
 export function renderGeneralTab(win) {
   win.body.innerHTML = "";
@@ -49,18 +57,28 @@ export function renderGeneralTab(win) {
 
   const form = el("div", { class: "ibs-form" });
 
-  // ----- How boards are made -----
-  form.append(el("div", { class: "ibs-group-title" }, ["How should boards be made?"]), modeCards(win));
-
-  // On the global board in Automatic mode: let one bot opt out to On demand
+  // ----- How boards are made (per bot on a custom board, shared on the global one) -----
   const scope = getScopeInfo();
-  if (scope && !active.scopeKey && prefs.pullMode !== "manual") {
-    form.append(toggleRow(`On demand for ${scope.name} only`, isOnDemandForBot(), (v) => {
+  const botName = scope?.name || "this bot";
+  const isCustom = !!active.scopeKey;
+  const modeBox = el("div", { class: `ibs-section-box ${isCustom ? "custom" : ""}`.trim() });
+  modeBox.append(
+    groupTitle("How should boards be made?", isCustom ? `${botName} only` : "All bots on the global board", isCustom),
+    modeCards(win),
+  );
+
+  if (isCustom) {
+    modeBox.append(el("div", { class: "ibs-hint" }, [
+      `${botName} has its own board, so this choice (and the model below) is saved just for ${botName}. Other bots keep their own.`
+    ]));
+  } else if (scope && prefs.pullMode !== "manual") {
+    // Global board in Automatic mode: let this one bot opt out to On demand
+    modeBox.append(toggleRow(`Except ${botName}: only when I press 📥`, isOnDemandForBot(), (v) => {
       setOnDemandForBot(v);
       updateGenerateButtonVisibility();
       refreshFromChat();
       win.render();
-    }, `${scope.name} keeps the global board, but only gets one when you press 📥. Other bots stay automatic.`));
+    }, `${botName} keeps the global fields and prompt but stops making boards on its own. Want different fields too? Use "Customize for ${botName}" at the top.`));
   }
 
   if (active.pullMode === "manual") {
@@ -84,9 +102,9 @@ export function renderGeneralTab(win) {
       title: "Reload the list of connection profiles",
       onclick: () => { fetchConnectionProfiles(); win.render(); },
     }, ["↻ refresh list"]));
-    form.append(profileRow);
+    modeBox.append(profileRow);
 
-    form.append(el("div", { class: "ibs-hint" }, [
+    modeBox.append(el("div", { class: "ibs-hint" }, [
       !hasService
         ? "Your SillyTavern can't send to other profiles (update it, or enable the Connection Manager extension). Your chat's connection is used."
         : availableProfiles.length === 0
@@ -95,9 +113,11 @@ export function renderGeneralTab(win) {
     ]));
   }
 
+  form.append(modeBox);
+
   // ----- Everyday options -----
   form.append(
-    el("div", { class: "ibs-group-title" }, ["Display"]),
+    groupTitle("Display", "All bots"),
 
     toggleRow("Hide the board in chat", prefs.hideInChat, (v) => {
       prefs.hideInChat = v;
@@ -211,6 +231,7 @@ export function renderGeneralTab(win) {
     }, "Writes details to the browser console (F12). Handy for bug reports.")
   );
 
+  adv.unshift(el("div", { class: "ibs-hint" }, ["Everything in here applies to all bots."]));
   form.append(advancedBox("Advanced settings", adv));
   win.body.append(form);
 }
